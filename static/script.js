@@ -19,7 +19,10 @@ function updateTraffic() {
     }
 
     document.getElementById("traffic-density").textContent = density;
+
+    syncTrafficData();
 }
+
 
 function addVehicle() {
     vehicleCount++;
@@ -116,6 +119,8 @@ function detectAccident() {
 
     document.getElementById("alert-message").style.color =
         "#ef4444";
+
+    syncTrafficData();
 }
 
 // Clear emergency
@@ -148,8 +153,96 @@ function clearAccident() {
         "#4ade80";
 
     trafficCycle();
+
+    syncTrafficData();
 }
 
-// Start system
-updateTraffic();
-trafficCycle();
+
+let pendingSync = Promise.resolve();
+
+// Send traffic data to Python backend
+function syncTrafficData() {
+
+    const data = {
+        vehicle_count: vehicleCount,
+        accident_detected: accidentDetected
+    };
+
+    pendingSync = pendingSync.then(async () => {
+
+        try {
+            const response = await fetch("/api/traffic", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to update traffic data");
+            }
+
+            const result = await response.json();
+
+            console.log("Backend updated:", result);
+
+        } catch (error) {
+            console.error("Connection error:", error);
+        }
+    });
+}
+
+
+async function loadTrafficData() {
+
+    const buttons = document.querySelectorAll(
+        ".simulation-section button"
+    );
+
+    buttons.forEach(button => button.disabled = true);
+
+    try {
+        const response = await fetch("/api/traffic", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Failed to load traffic data");
+        }
+
+        const data = await response.json();
+
+        vehicleCount = data.vehicle_count;
+        accidentDetected = data.accident_detected;
+
+        document.getElementById("vehicle-count").textContent =
+            vehicleCount;
+
+        document.getElementById("traffic-density").textContent =
+            data.traffic_density;
+
+        if (accidentDetected) {
+            detectAccident();
+        } else {
+            trafficCycle();
+        }
+
+        buttons.forEach(button => button.disabled = false);
+
+        console.log("Database data loaded:", data);
+
+    } catch (error) {
+        console.error("Loading error:", error);
+
+        document.getElementById("system-status").textContent =
+            "Connection Error";
+
+        document.getElementById("alert-message").textContent =
+            "Unable to load data. Refresh to retry.";
+    }
+}
+
+// Start system using saved database data
+loadTrafficData();
+
