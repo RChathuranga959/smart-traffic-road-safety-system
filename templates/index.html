@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Traffic System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>Smart Traffic and Road Safety Management System</h1>
+        <p>EEI5376 - Embedded Systems and IoT</p>
+    </header>
+
+    <main>
+        <h2>Traffic Monitoring Dashboard</h2>
+
+        <div class="dashboard">
+
+            <div class="card">
+                <h3>Vehicle Count</h3>
+                <h2 id="vehicle-count">0</h2>
+            </div>
+
+            <div class="card">
+                <h3>Traffic Density</h3>
+                <h2 id="traffic-density">Low</h2>
+            </div>
+
+            <div class="card">
+                <h3>Accident Status</h3>
+                <h2 id="accident-status">No Accident</h2>
+            </div>
+
+            <div class="card">
+                <h3>System Status</h3>
+                <h2 id="system-status">Demo Mode</h2>
+            </div>
+
+        </div>
+        
+        <section class="simulation-section">
+            <h2>Vehicle Detection Simulation</h2>
+
+            <button onclick="addVehicle()">Vehicle In (+)</button>
+
+            <button onclick="removeVehicle()">Vehicle Out (-)</button>
+
+            <button onclick="resetVehicles()">Reset</button>
+        </section>
+
+        <section class="traffic-section">
+            <h2>Traffic Light Status</h2>
+
+            <div class="traffic-light">
+                <div id="red" class="light red active"></div>
+                <div id="yellow" class="light yellow"></div>
+                <div id="green" class="light green"></div>
+            </div>
+
+            <h3 id="signal-status">STOP</h3>
+        </section>
+        
+        <section class="simulation-section">
+            <h2>Accident Detection Simulation</h2>
+
+            <button class="danger-btn" onclick="detectAccident()">
+                Simulate Accident
+            </button>
+
+            <button onclick="clearAccident()">
+                Clear Emergency
+            </button>
+        </section>
+
+        <section class="alert-section">
+            <h2>Emergency Alerts</h2>
+            <p id="alert-message">No emergency alerts</p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Smart Traffic System | IoT Design Project</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
