@@ -1,3 +1,4 @@
+
 let vehicleCount = 0;
 let accidentDetected = false;
 let trafficTimer;
@@ -152,10 +153,35 @@ function displayLiveTrafficLight(light) {
 
         changeLight("yellow", "CAUTION", "#facc15");
 
-    } else {
+    } else if (light === "Red") {
 
         changeLight("red", "STOP", "#ef4444");
+
+    } else {
+
+        displayOfflineTrafficLight();
     }
+}
+
+
+// Display unavailable traffic signal
+function displayOfflineTrafficLight() {
+
+    document.getElementById("red")
+        .classList.remove("active");
+
+    document.getElementById("yellow")
+        .classList.remove("active");
+
+    document.getElementById("green")
+        .classList.remove("active");
+
+    const signalStatus =
+        document.getElementById("signal-status");
+
+    signalStatus.textContent = "Signal Unavailable";
+
+    signalStatus.style.color = "#94a3b8";
 }
 
 
@@ -464,6 +490,7 @@ async function loadTrafficData() {
             document.getElementById("traffic-density")
                 .textContent = data.traffic_density;
 
+            // Display actual ESP32 traffic light
             displayLiveTrafficLight(data.traffic_light);
 
             updateSystemStatus();
@@ -490,7 +517,7 @@ async function loadTrafficData() {
             document.getElementById("traffic-density")
                 .textContent = data.traffic_density;
 
-            displayLiveTrafficLight(data.traffic_light);
+            displayOfflineTrafficLight();
 
             updateSystemStatus();
 
@@ -520,6 +547,8 @@ async function loadTrafficData() {
         demoMode = false;
 
         clearTimeout(trafficTimer);
+
+        displayOfflineTrafficLight();
 
         updateButtons();
 
